@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { prd } from './content/prd'
-import { Advanced } from './components/Advanced'
+import { Advanced, isAdvancedSection } from './components/Advanced'
 import { Overview } from './components/Overview'
 import { DiscordButton, Inline, formatDate } from './components/ui'
 
@@ -10,16 +10,21 @@ const tabs: { id: Tab; label: string; hint: string }[] = [
   { id: 'avancado', label: 'Avançado', hint: 'para quem desenvolve' },
 ]
 
-function tabFromHash(): Tab {
-  return window.location.hash === '#avancado' ? 'avancado' : 'visao'
+function tabFromHash(): Tab | undefined {
+  const id = window.location.hash.slice(1)
+  if (id === 'avancado' || isAdvancedSection(id)) return 'avancado'
+  if (!id) return 'visao'
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(() => tabFromHash() ?? 'visao')
   const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ visao: null, avancado: null })
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
+    const onHash = () => {
+      const next = tabFromHash()
+      if (next) setTab(next)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -122,7 +127,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <div
           role="tabpanel"
           id="painel-visao"
