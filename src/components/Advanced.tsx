@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { prd } from '../content/prd'
 import {
   BulletList,
@@ -39,11 +38,6 @@ export function isAdvancedSection(id: string) {
 }
 
 export function Advanced() {
-  useEffect(() => {
-    const id = window.location.hash.slice(1)
-    if (isAdvancedSection(id)) document.getElementById(id)?.scrollIntoView({ block: 'start' })
-  }, [])
-
   return (
     <div className="wrap">
       <div className="enter pt-12 sm:pt-16">

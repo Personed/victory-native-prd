@@ -29,6 +29,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    if (section?.closest('[role="tabpanel"]')?.id === `painel-${tab}`) {
+      section.scrollIntoView({ block: 'start' })
+    }
+  }, [tab])
+
   const select = useCallback((next: Tab, focus = false) => {
     setTab(next)
     const url = next === 'avancado' ? '#avancado' : window.location.pathname + window.location.search
