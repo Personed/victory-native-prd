@@ -12,8 +12,8 @@ const tabs: { id: Tab; label: string; hint: string }[] = [
 
 function tabFromHash(): Tab | undefined {
   const id = window.location.hash.slice(1)
-  if (id === 'avancado' || isAdvancedSection(id)) return 'avancado'
-  if (!id) return 'visao'
+  if (id === 'conteudo') return
+  return id === 'avancado' || isAdvancedSection(id) ? 'avancado' : 'visao'
 }
 
 export default function App() {
