@@ -33,8 +33,8 @@ const toc = [
   { id: 'riscos', label: 'Riscos' },
 ]
 
-function goTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+export function isAdvancedSection(id: string) {
+  return toc.some((section) => section.id === id)
 }
 
 export function Advanced() {
@@ -52,13 +52,12 @@ export function Advanced() {
           <ul className="flex gap-2 overflow-x-auto pb-2">
             {toc.map((t) => (
               <li key={t.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => goTo(t.id)}
-                  className="min-h-11 rounded-full border border-line bg-panel px-4 text-sm text-ink-2 transition hover:border-accent/50 hover:text-ink"
+                <a
+                  href={`#${t.id}`}
+                  className="inline-flex min-h-11 items-center rounded-full border border-line bg-panel px-4 text-sm text-ink-2 transition hover:border-accent/50 hover:text-ink"
                 >
                   {t.label}
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -72,13 +71,12 @@ export function Advanced() {
             <ul className="space-y-0.5 border-l border-line">
               {toc.map((t) => (
                 <li key={t.id}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(t.id)}
+                  <a
+                    href={`#${t.id}`}
                     className="-ml-px block w-full border-l border-transparent py-1.5 pl-4 text-left text-sm text-muted transition hover:border-accent hover:text-ink"
                   >
                     {t.label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>

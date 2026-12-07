@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { prd } from './content/prd'
-import { Advanced } from './components/Advanced'
+import { Advanced, isAdvancedSection } from './components/Advanced'
 import { Overview } from './components/Overview'
 import { DiscordButton, Inline, formatDate } from './components/ui'
 
@@ -10,24 +10,40 @@ const tabs: { id: Tab; label: string; hint: string }[] = [
   { id: 'avancado', label: 'Avançado', hint: 'para quem desenvolve' },
 ]
 
-function tabFromHash(): Tab {
-  return window.location.hash === '#avancado' ? 'avancado' : 'visao'
+function tabFromHash(): Tab | undefined {
+  const id = window.location.hash.slice(1)
+  if (id === 'conteudo') return
+  return id === 'avancado' || isAdvancedSection(id) ? 'avancado' : 'visao'
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>(tabFromHash)
+  const [tab, setTab] = useState<Tab>(() => tabFromHash() ?? 'visao')
   const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ visao: null, avancado: null })
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash())
+    const onHash = () => {
+      const next = tabFromHash()
+      if (next) setTab(next)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    if (section?.closest('[role="tabpanel"]')?.id === `painel-${tab}`) {
+      section.scrollIntoView({ block: 'start' })
+    }
+  }, [tab])
+
   const select = useCallback((next: Tab, focus = false) => {
     setTab(next)
     const url = next === 'avancado' ? '#avancado' : window.location.pathname + window.location.search
-    window.history.replaceState(null, '', url)
+    if (next === 'visao' && isAdvancedSection(window.location.hash.slice(1))) {
+      window.history.pushState(null, '', url)
+    } else {
+      window.history.replaceState(null, '', url)
+    }
     window.scrollTo({ top: 0 })
     if (focus) refs.current[next]?.focus()
   }, [])
@@ -50,6 +66,13 @@ export default function App() {
     <>
       <a
         href="#conteudo"
+        onClick={(event) => {
+          const content = document.getElementById('conteudo')
+          if (!content) return
+          event.preventDefault()
+          content.focus({ preventScroll: true })
+          content.scrollIntoView({ block: 'start' })
+        }}
         className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Pular para o conteúdo
@@ -122,7 +145,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="conteudo">
+      <main id="conteudo" tabIndex={-1}>
         <div
           role="tabpanel"
           id="painel-visao"
