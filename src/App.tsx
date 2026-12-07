@@ -39,7 +39,11 @@ export default function App() {
   const select = useCallback((next: Tab, focus = false) => {
     setTab(next)
     const url = next === 'avancado' ? '#avancado' : window.location.pathname + window.location.search
-    window.history.replaceState(null, '', url)
+    if (next === 'visao' && isAdvancedSection(window.location.hash.slice(1))) {
+      window.history.pushState(null, '', url)
+    } else {
+      window.history.replaceState(null, '', url)
+    }
     window.scrollTo({ top: 0 })
     if (focus) refs.current[next]?.focus()
   }, [])
@@ -62,6 +66,13 @@ export default function App() {
     <>
       <a
         href="#conteudo"
+        onClick={(event) => {
+          const content = document.getElementById('conteudo')
+          if (!content) return
+          event.preventDefault()
+          content.focus({ preventScroll: true })
+          content.scrollIntoView({ block: 'start' })
+        }}
         className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Pular para o conteúdo
